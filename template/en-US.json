@@ -1,117 +1,259 @@
 {
   "languageTag": "en-US",
-  "fileDescription": "Strings for sample_addon.",
+  "fileDescription": "Strings for skymen_3d_model_utils.",
   "text": {
-    "plugins": {
-      "sample_addon": {
-        "name": "Sample Addon",
-        "description": "Description",
+    "behaviors": {
+      "skymen_3d_model_utils": {
+        "name": "3d model utils",
+        "description": "Model-unit scaling, euler rotation with readback, and glb-origin pivoting for the built-in 3D Model object.",
         "help-url": "https://www.construct.net",
         "aceCategories": {
-          "Ace_Folders_In_Category_Folder": "Ace_Folders_In_Category_Folder",
-          "Aces_Files_In_Category_Folder": "Aces_Files_In_Category_Folder",
-          "Aces_In_Single_File": "Aces_In_Single_File"
+          "model3dutils": "3D Model Utils"
         },
-        "properties": {},
+        "properties": {
+          "scale": {
+            "name": "Scale",
+            "desc": "Uniform scale in model (glb) units. 1 renders the model at its authored size."
+          },
+          "x-scale": {
+            "name": "X scale",
+            "desc": "Per-axis scale multiplier (negative mirrors)."
+          },
+          "y-scale": {
+            "name": "Y scale",
+            "desc": "Per-axis scale multiplier (negative mirrors)."
+          },
+          "z-scale": {
+            "name": "Z scale",
+            "desc": "Per-axis scale multiplier (negative mirrors)."
+          },
+          "angle-x": {
+            "name": "Angle X",
+            "desc": "Model rotation around X, in degrees."
+          },
+          "angle-y": {
+            "name": "Angle Y",
+            "desc": "Model rotation around Y, in degrees."
+          },
+          "angle-z": {
+            "name": "Angle Z",
+            "desc": "Model rotation around Z, in degrees. The instance's 2D angle composes on top of this."
+          },
+          "anchor": {
+            "name": "Anchor",
+            "desc": "Where the instance position anchors the model: the glb file's origin (like Mikal's 3DObject) or the model AABB center (native 3D Model behavior).",
+            "items": {
+              "glb-origin": "glb origin",
+              "aabb-center": "AABB center"
+            }
+          },
+          "auto-size": {
+            "name": "Auto size",
+            "desc": "Drive the instance's width/height/depth from model units x scale. Turn off to control size manually."
+          }
+        },
         "actions": {
-          "ActionCombo": {
-            "list-name": "Sample Action Combo",
-            "display-text": "Sample Action Combo {0}",
-            "description": "This is a sample action",
+          "SetAnchor": {
+            "list-name": "Set anchor",
+            "display-text": "{my} Set anchor to [i]{0}[/i]",
+            "description": "Set what the instance position anchors: the glb file origin or the model AABB center.",
             "params": {
-              "param1": {
-                "name": "Param1",
-                "desc": "This is a sample param",
+              "anchor": {
+                "name": "Anchor",
+                "desc": "Anchor mode.",
                 "items": {
-                  "test": "test",
-                  "test2": "test2"
+                  "glb-origin": "glb origin",
+                  "aabb-center": "AABB center"
                 }
               }
             }
           },
-          "Action": {
-            "list-name": "Sample Action",
-            "display-text": "Sample Action {0}",
-            "description": "This is a sample action",
+          "SetAutoSize": {
+            "list-name": "Set auto size",
+            "display-text": "{my} Set auto size [i]{0}[/i]",
+            "description": "Enable or disable driving the instance size from model units x scale.",
             "params": {
-              "param1": {
-                "name": "Param1",
-                "desc": "This is a sample param"
+              "enable": {
+                "name": "Enable",
+                "desc": "Enable auto size."
               }
             }
           },
-          "AsyncAction": {
-            "list-name": "Sample Action Async",
-            "display-text": "Sample Action Async",
-            "description": "This is a sample action",
-            "params": {}
-          },
-          "SampleAction": {
-            "list-name": "Sample Action",
-            "display-text": "Sample Action {0}",
-            "description": "This is a sample action",
+          "SetRotation": {
+            "list-name": "Set rotation",
+            "display-text": "{my} Set rotation to [b]{0}, {1}, {2}[/b]",
+            "description": "Set the model rotation (euler degrees, zyx order). The instance's 2D angle composes on top.",
             "params": {
-              "param1": {
-                "name": "Param1",
-                "desc": "This is a sample param"
+              "x": {
+                "name": "X",
+                "desc": "X angle in degrees."
+              },
+              "y": {
+                "name": "Y",
+                "desc": "Y angle in degrees."
+              },
+              "z": {
+                "name": "Z",
+                "desc": "Z angle in degrees."
+              }
+            }
+          },
+          "SetScale": {
+            "list-name": "Set scale",
+            "display-text": "{my} Set scale to [i]{0}[/i]",
+            "description": "Set the uniform scale (model units).",
+            "params": {
+              "scale": {
+                "name": "Scale",
+                "desc": "Uniform scale (1 = model's authored size)."
+              }
+            }
+          },
+          "SetXAngle": {
+            "list-name": "Set X angle",
+            "display-text": "{my} Set X angle to [i]{0}[/i]",
+            "description": "Set the model rotation around X (degrees).",
+            "params": {
+              "angle": {
+                "name": "Angle",
+                "desc": "Angle in degrees."
+              }
+            }
+          },
+          "SetXScale": {
+            "list-name": "Set X scale",
+            "display-text": "{my} Set X scale to [i]{0}[/i]",
+            "description": "Set the X scale multiplier (negative mirrors).",
+            "params": {
+              "x-scale": {
+                "name": "X scale",
+                "desc": "X scale multiplier."
+              }
+            }
+          },
+          "SetYAngle": {
+            "list-name": "Set Y angle",
+            "display-text": "{my} Set Y angle to [i]{0}[/i]",
+            "description": "Set the model rotation around Y (degrees).",
+            "params": {
+              "angle": {
+                "name": "Angle",
+                "desc": "Angle in degrees."
+              }
+            }
+          },
+          "SetYScale": {
+            "list-name": "Set Y scale",
+            "display-text": "{my} Set Y scale to [i]{0}[/i]",
+            "description": "Set the Y scale multiplier (negative mirrors).",
+            "params": {
+              "y-scale": {
+                "name": "Y scale",
+                "desc": "Y scale multiplier."
+              }
+            }
+          },
+          "SetZAngle": {
+            "list-name": "Set Z angle",
+            "display-text": "{my} Set Z angle to [i]{0}[/i]",
+            "description": "Set the model rotation around Z (degrees). Consider using the instance's 2D angle for Z-facing instead.",
+            "params": {
+              "angle": {
+                "name": "Angle",
+                "desc": "Angle in degrees."
+              }
+            }
+          },
+          "SetZScale": {
+            "list-name": "Set Z scale",
+            "display-text": "{my} Set Z scale to [i]{0}[/i]",
+            "description": "Set the Z scale multiplier (negative mirrors).",
+            "params": {
+              "z-scale": {
+                "name": "Z scale",
+                "desc": "Z scale multiplier."
               }
             }
           }
         },
         "conditions": {
-          "ConditionCombo": {
-            "list-name": "Sample Condition",
-            "display-text": "Sample Condition {0}",
-            "description": "This is a sample condition",
-            "params": {
-              "param1": {
-                "name": "Param1",
-                "desc": "This is a sample param",
-                "items": {
-                  "TRUE": "True",
-                  "FALSE": "False"
-                }
-              }
-            }
-          },
-          "Condition": {
-            "list-name": "Sample Condition",
-            "display-text": "Sample Condition {0}",
-            "description": "This is a sample condition",
-            "params": {
-              "param1": {
-                "name": "Param1",
-                "desc": "This is a sample param"
-              }
-            }
-          },
-          "Trigger": {
-            "list-name": "Sample Trigger",
-            "display-text": "Sample Trigger",
-            "description": "This is a sample trigger",
+          "IsModelReady": {
+            "list-name": "Is model ready",
+            "display-text": "{my} Is model ready",
+            "description": "True once the attached 3D model has loaded and its bounds were measured.",
             "params": {}
           },
-          "SampleCondition": {
-            "list-name": "Sample Condition",
-            "display-text": "Sample Condition",
-            "description": "This is a sample condition",
+          "OnModelReady": {
+            "list-name": "On model ready",
+            "display-text": "{my} On model ready",
+            "description": "Triggered once the attached 3D model has loaded and its model-unit bounds were measured.",
             "params": {}
           }
         },
         "expressions": {
-          "Expression2": {
-            "translated-name": "Expression2",
-            "description": "Sample Expression",
+          "ModelCenterX": {
+            "translated-name": "ModelCenterX",
+            "description": "Model AABB center X in glb units.",
             "params": {}
           },
-          "Expression": {
-            "translated-name": "Expression",
-            "description": "Sample Expression",
+          "ModelCenterY": {
+            "translated-name": "ModelCenterY",
+            "description": "Model AABB center Y in glb units.",
             "params": {}
           },
-          "SampleExpression": {
-            "translated-name": "SampleExpression",
-            "description": "This is a sample expression",
+          "ModelCenterZ": {
+            "translated-name": "ModelCenterZ",
+            "description": "Model AABB center Z in glb units.",
+            "params": {}
+          },
+          "ModelDepth": {
+            "translated-name": "ModelDepth",
+            "description": "Model AABB depth (Z extent) in glb units, at scale 1.",
+            "params": {}
+          },
+          "ModelHeight": {
+            "translated-name": "ModelHeight",
+            "description": "Model AABB height (Y extent) in glb units, at scale 1.",
+            "params": {}
+          },
+          "ModelWidth": {
+            "translated-name": "ModelWidth",
+            "description": "Model AABB width (X extent) in glb units, at scale 1.",
+            "params": {}
+          },
+          "Scale": {
+            "translated-name": "Scale",
+            "description": "Uniform scale.",
+            "params": {}
+          },
+          "XAngle": {
+            "translated-name": "XAngle",
+            "description": "Model X angle in degrees.",
+            "params": {}
+          },
+          "XScale": {
+            "translated-name": "XScale",
+            "description": "X scale multiplier.",
+            "params": {}
+          },
+          "YAngle": {
+            "translated-name": "YAngle",
+            "description": "Model Y angle in degrees.",
+            "params": {}
+          },
+          "YScale": {
+            "translated-name": "YScale",
+            "description": "Y scale multiplier.",
+            "params": {}
+          },
+          "ZAngle": {
+            "translated-name": "ZAngle",
+            "description": "Model Z angle in degrees.",
+            "params": {}
+          },
+          "ZScale": {
+            "translated-name": "ZScale",
+            "description": "Z scale multiplier.",
             "params": {}
           }
         }

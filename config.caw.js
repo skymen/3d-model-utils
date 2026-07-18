@@ -14,7 +14,8 @@ export const minConstructVersion = undefined;
 export const author = "skymen";
 export const website = "https://www.construct.net";
 export const documentation = "https://www.construct.net";
-export const description = "-";
+export const description =
+  "Model-unit scaling, euler rotation with readback, and glb-origin pivoting for the built-in 3D Model object.";
 export const category = ADDON_CATEGORY.OTHER;
 
 export const hasDomside = false;
@@ -38,7 +39,9 @@ export const files = {
 };
 
 // categories that are not filled will use the folder name
-export const aceCategories = {};
+export const aceCategories = {
+  model3dutils: "3D Model Utils",
+};
 
 export const info = {
   // icon: "icon.svg",
@@ -51,7 +54,7 @@ export const info = {
     GooglePlayServicesEnabled: false,
 
     // BEHAVIOR only
-    IsOnlyOneAllowed: false,
+    IsOnlyOneAllowed: true,
 
     // PLUGIN world only
     IsResizable: false,
@@ -79,45 +82,73 @@ export const info = {
 };
 
 export const properties = [
-  /*
   {
-    type: PROPERTY_TYPE.INTEGER,
-    id: "property_id",
+    type: PROPERTY_TYPE.FLOAT,
+    id: "scale",
+    name: "Scale",
+    desc: "Uniform scale in model (glb) units. 1 renders the model at its authored size.",
+    options: { initialValue: 1, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "x-scale",
+    name: "X scale",
+    desc: "Per-axis scale multiplier (negative mirrors).",
+    options: { initialValue: 1, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "y-scale",
+    name: "Y scale",
+    desc: "Per-axis scale multiplier (negative mirrors).",
+    options: { initialValue: 1, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "z-scale",
+    name: "Z scale",
+    desc: "Per-axis scale multiplier (negative mirrors).",
+    options: { initialValue: 1, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "angle-x",
+    name: "Angle X",
+    desc: "Model rotation around X, in degrees.",
+    options: { initialValue: 0, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "angle-y",
+    name: "Angle Y",
+    desc: "Model rotation around Y, in degrees.",
+    options: { initialValue: 0, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.FLOAT,
+    id: "angle-z",
+    name: "Angle Z",
+    desc: "Model rotation around Z, in degrees. The instance's 2D angle composes on top of this.",
+    options: { initialValue: 0, interpolatable: true },
+  },
+  {
+    type: PROPERTY_TYPE.COMBO,
+    id: "anchor",
+    name: "Anchor",
+    desc: "Where the instance position anchors the model: the glb file's origin (like Mikal's 3DObject) or the model AABB center (native 3D Model behavior).",
     options: {
-      initialValue: 0,
-      interpolatable: false,
-
-      // minValue: 0, // omit to disable
-      // maxValue: 100, // omit to disable
-
-      // for type combo only
-      // items: [
-      //   {itemId1: "item name1" },
-      //   {itemId2: "item name2" },
-      // ],
-
-      // dragSpeedMultiplier: 1, // omit to disable
-
-      // for type object only
-      // allowedPluginIds: ["Sprite", "<world>"],
-
-      // for type link only
-      // linkCallback: function(instOrObj) {},
-      // linkText: "Link Text",
-      // callbackType:
-      //   "for-each-instance"
-      //   "once-for-type"
-
-      // for type info only
-      // infoCallback: function(inst) {},
-
-      // for type projectfile only (plugins only, Addon SDK v2, r426+)
-      // A dropdown list from which any project file in the project can be chosen.
-      // The property value at runtime is a relative path to fetch the project file from.
-      // filter: ".txt", // optional: filter list by file extension (e.g., ".txt" to only list .txt files)
+      initialValue: "glb-origin",
+      items: [
+        { "glb-origin": "glb origin" },
+        { "aabb-center": "AABB center" },
+      ],
     },
-    name: "Property Name",
-    desc: "Property Description",
-  }
-  */
+  },
+  {
+    type: PROPERTY_TYPE.CHECK,
+    id: "auto-size",
+    name: "Auto size",
+    desc: "Drive the instance's width/height/depth from model units x scale. Turn off to control size manually.",
+    options: { initialValue: true },
+  },
 ];
