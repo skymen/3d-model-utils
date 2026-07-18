@@ -55,6 +55,34 @@ function tryPatchModel3D() {
 
 tryPatchModel3D();
 
+// --- bone access via the engine's shared AnimatedMesh class ---------------
+// animatedModel.js constructs meshes with `new globalThis.AnimatedMesh(
+// meshData, e, model)` — resolved at call time, so a subclass patch lets us
+// register each model's AnimatedMeshData list. meshData.GetBoneData()
+// returns the CACHED, live-posed Bone array the animation updates every
+// frame (public Bone methods: GetName/UpdateWorldMatrix/GetWorldMatrix).
+const modelMeshDatas = new WeakMap(); // AnimatedModel -> [AnimatedMeshData]
+let animatedMeshPatched = false;
+
+function tryPatchAnimatedMesh() {
+  if (animatedMeshPatched) return;
+  const Orig = globalThis.AnimatedMesh;
+  if (!Orig) return;
+  globalThis.AnimatedMesh = class AnimatedMeshUtilsCaptured extends Orig {
+    constructor(meshData, e, model) {
+      super(meshData, e, model);
+      if (model && meshData) {
+        let list = modelMeshDatas.get(model);
+        if (!list) modelMeshDatas.set(model, (list = []));
+        list.push(meshData);
+      }
+    }
+  };
+  animatedMeshPatched = true;
+}
+
+tryPatchAnimatedMesh();
+
 let warnedNotModel3D = false;
 
 export default function (parentClass) {
@@ -103,6 +131,7 @@ export default function (parentClass) {
       }
 
       tryPatchModel3D();
+      tryPatchAnimatedMesh();
       // tick2 runs after events/behaviors so same-frame changes apply cleanly
       this._setTicking2(true);
     }
@@ -275,6 +304,110 @@ export default function (parentClass) {
       } catch (err) {}
 
       this._dirty = false;
+    }
+
+    // ======================= bones =========================================
+    _utilsMeshDatas() {
+      let am = null;
+      try {
+        am = this._csdk && this._csdk._animatedModel;
+      } catch (e) {}
+      return (am && modelMeshDatas.get(am)) || null;
+    }
+
+    // Skinned joints first, then regular nodes (the mesh datas ARE the nodes)
+    _utilsFindBoneOrNode(name) {
+      const list = this._utilsMeshDatas();
+      if (!list) return null;
+      for (const md of list) {
+        let bones = null;
+        try {
+          bones = md.GetBoneData();
+        } catch (e) {}
+        if (bones) {
+          for (const b of bones) {
+            try {
+              if (b.GetName() === name) return b;
+            } catch (e) {}
+          }
+        }
+      }
+      for (const md of list) {
+        try {
+          if (md.GetName() === name) return md;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    _utilsBoneNames() {
+      const list = this._utilsMeshDatas();
+      if (!list) return [];
+      const names = [];
+      const seen = new Set();
+      for (const md of list) {
+        let bones = null;
+        try {
+          bones = md.GetBoneData();
+        } catch (e) {}
+        if (!bones) continue;
+        for (const b of bones) {
+          try {
+            const n = b.GetName();
+            if (!seen.has(n)) {
+              seen.add(n);
+              names.push(n);
+            }
+          } catch (e) {}
+        }
+      }
+      return names;
+    }
+
+    // World position of a live posed bone/node. The render maps imported
+    // model coords p through: world = pos + offset + R_total·(k ∘ (p − c))
+    // with k = scale multipliers and c the imported AABB center.
+    getBoneWorldPosition(name) {
+      if (!this._boundsReady) return null;
+      const obj = this._utilsFindBoneOrNode(name);
+      if (!obj) return null;
+      try {
+        obj.UpdateWorldMatrix(true, false);
+      } catch (e) {}
+      let m = null;
+      try {
+        m = obj.GetWorldMatrix();
+      } catch (e) {
+        return null;
+      }
+      if (!m) return null;
+      const inst = this.instance;
+      const S = this._scale;
+      // imported center = glb center folded back through the basis signs
+      const cx = this._center[0] * BASIS_SIGN[0];
+      const cy = this._center[1] * BASIS_SIGN[1];
+      const cz = this._center[2] * BASIS_SIGN[2];
+      const v = this._tmpVec;
+      v[0] = S * this._sx * (m[12] - cx);
+      v[1] = S * this._sy * (m[13] - cy);
+      v[2] = S * this._sz * (m[14] - cz);
+      const q = quatFromEulerZYX(this._tmpQuat, this._ax, this._ay, this._az);
+      const qz = quatFromZAngle(this._tmpQuat2, inst.angle || 0);
+      const qTotal = quatMultiply(this._tmpQuat2, qz, q);
+      vec3TransformQuat(v, v, qTotal);
+      const baseZ =
+        (inst.totalZ ?? inst.totalZElevation ?? inst.zElevation ?? inst.z ?? 0) +
+        (inst.offsetZ || 0);
+      return [
+        inst.x + (inst.offsetX || 0) + v[0],
+        inst.y + (inst.offsetY || 0) + v[1],
+        baseZ + v[2],
+      ];
+    }
+
+    _utilsBoneAxis(name, axis) {
+      const p = this.getBoneWorldPosition(name);
+      return p ? p[axis] : 0;
     }
 
     // ======================= per-tick ======================================

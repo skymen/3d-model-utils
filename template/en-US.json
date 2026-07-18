@@ -191,6 +191,41 @@
           }
         },
         "expressions": {
+          "BoneNames": {
+            "translated-name": "BoneNames",
+            "description": "All bone/joint names of the attached model as a JSON array string.",
+            "params": {}
+          },
+          "BoneX": {
+            "translated-name": "BoneX",
+            "description": "World X of a live posed bone/node (0 if not found).",
+            "params": {
+              "name": {
+                "name": "Bone",
+                "desc": "Bone or node name."
+              }
+            }
+          },
+          "BoneY": {
+            "translated-name": "BoneY",
+            "description": "World Y of a live posed bone/node (0 if not found).",
+            "params": {
+              "name": {
+                "name": "Bone",
+                "desc": "Bone or node name."
+              }
+            }
+          },
+          "BoneZ": {
+            "translated-name": "BoneZ",
+            "description": "World Z of a live posed bone/node (0 if not found).",
+            "params": {
+              "name": {
+                "name": "Bone",
+                "desc": "Bone or node name."
+              }
+            }
+          },
           "ModelCenterX": {
             "translated-name": "ModelCenterX",
             "description": "Model AABB center X in glb units.",
